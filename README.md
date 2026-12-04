@@ -2,6 +2,8 @@
 
 Multi-client TCP chat server with a custom binary protocol, implemented in C++. Built for the **CS231 Networks & Communications** course.
 
+![A real session: the server log and two clients listing users, broadcasting, messaging and sending a file](docs/demo-session.png)
+
 ## What's inside
 
 ```
