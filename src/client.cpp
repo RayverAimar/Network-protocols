@@ -31,7 +31,7 @@ bool your_turn = true;
 void readMessage(int SocketFD)
 {
     char bufferRead[500];
-    int n, size_friend;
+    int n;
     
     char tag = NONE_ACTION;
 
@@ -125,7 +125,6 @@ void readMessage(int SocketFD)
 
             if((request == INVITATION) && !is_currently_playing.first)
             {
-                char answer;
                 std::cout << "\t\t[" << opponent_nickname << "] invited you to play a TicTacToe match! (Press 'G' to accept!)\n";
                 is_currently_playing.second = opponent_nickname;
                 n = recv(SocketFD, bufferRead, 2, 0);
@@ -136,7 +135,6 @@ void readMessage(int SocketFD)
             else if((request == INVITATION) && is_currently_playing.first)
             {
                 instruction.append(std::to_string(PLAYING));
-                //std::cout << instruction << "\n";
                 n = send(SocketFD, &instruction.front(), instruction.size(), 0);
 
             }
@@ -196,7 +194,6 @@ void readMessage(int SocketFD)
             n = recv(SocketFD, bufferRead, message_size, 0);
             bufferRead[n] = '\0';
             std::string message(bufferRead);
-            std::cout << instruction << "\n";
             std::cout << "\t\t[" << sender_nickname << "] shouted: " << message << "\n\n$";
         }
         else if(tag == SEND_FILE)
@@ -261,7 +258,6 @@ std::string ask_for_message()
 
 int main(void)
 {
-    char buffer[256];
     struct sockaddr_in stSockAddr;
     int Res;
     int SocketFD = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -303,7 +299,6 @@ int main(void)
     instruction.append(normalize_integer(nickname.size(), TWO_DIGITS));
     instruction.append(nickname);
 
-    //std::cout << instruction << "\n";
 
     n = send(SocketFD, &instruction.front(), instruction.size(), 0);
     
@@ -326,7 +321,6 @@ int main(void)
             instruction.append(receiver_nickname);
             instruction.append(message);
 
-            //std::cout << instruction << "\n";
 
             n = send(SocketFD, &instruction.front(), instruction.size(), 0 );
             std::cout << "\n$ ";            
@@ -347,7 +341,6 @@ int main(void)
             instruction.push_back(BROADCAST);
             instruction.append(normalize_integer(message.size(), THREE_DIGITS));
             instruction.append(message);
-            std::cout << instruction << "\n";
             n = send(SocketFD, &instruction.front(), instruction.size(), 0);
             std::cout << "$ ";
         }
@@ -427,25 +420,8 @@ int main(void)
                     instruction.append(normalize_integer(is_currently_playing.second.size(), TWO_DIGITS));
                     instruction.append(is_currently_playing.second);
                     
-                    /* char response = NONE_ACTION;
-                    std::cout << "Do you want to play with [" << is_currently_playing.second <<"] (y/n)\n$";
-                    std::cin >> response;
-
-                    std::cout << "You typed -> " << response << "\n"; 
-                    if(response == 'y')
-                    {
-                        is_currently_playing.first = true;
-                        instruction.append(normalize_integer(ACCEPT, TWO_DIGITS));
-                    }
-                    else
-                    {
-                        is_currently_playing = std::make_pair(false, "");
-                        instruction.append(normalize_integer(DENY, TWO_DIGITS));
-                    }
-                    //std::cout << instruction << "\n"; */
                     instruction.append(normalize_integer(ACCEPT, TWO_DIGITS));
                     game = TicTacToe(dimension_of_the_board);
-                    //std::cout << instruction << "-" << instruction.size() << "..." <<"\n";
                     n = send(SocketFD, &instruction.front(), instruction.size(), 0);
                     is_currently_playing.first = true;
                     continue;

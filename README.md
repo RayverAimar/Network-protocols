@@ -33,6 +33,23 @@ The client and server communicate over TCP on port **45123** using a single-char
 | `G` | Game       | Challenge or play TicTacToe with another user       |
 | `R` | Quit       | Close the session                                   |
 
+### Wire format
+
+Every frame starts with the one-byte tag. Lengths are zero-padded decimal digits, so a reader always knows how many
+bytes to `recv` next (`NN` = 2 digits, `NNN` = 3 digits):
+
+| Frame | Direction | Layout | Example |
+|---|---|---|---|
+| Nickname | client → server | `N` `NN` nickname | `N05Alice` |
+| List request / reply | client → server / server → client | `L` · reply: `L` `NN` count, the `NN` length of every name, then the names | `L` · `L020503AliceBob` |
+| Direct message | client → server | `M` `NN` receiver `NNN` message length, receiver, message | `M05005AliceListo` |
+| Direct message | server → receiver | `M` `NN` sender `NNN` message length, sender, message | `M03005BobListo` |
+| Broadcast | client → server | `B` `NNN` message | `B004Hola` |
+| Broadcast | server → others | `B` `NN` sender `NNN` message length, sender, message | `B05004AliceHola` |
+| File | client → server → receiver | `F` `NN` receiver `NN` filename `NNN` file size, then the bytes in 100-byte packets | |
+| Notification | server → client | `T` `NNN` text (e.g. "Alice just left the chat.") | |
+| Quit | client → server | `R` | `R` |
+
 ## Prerequisites
 
 - C++17 compiler: `g++` (GCC ≥ 7) or `clang++` (Xcode Command Line Tools on macOS)
@@ -227,7 +244,11 @@ The server relays each move between both clients. The game ends when a player co
 
 ## Known limitations
 
-- **No thread safety** — the shared `names` map in the server is accessed from multiple threads without a mutex; concurrent connects/disconnects can race.
-- **Background thread spin** — the client's receive thread loops on `recv` after the socket closes instead of exiting cleanly.
-- **Fixed buffers** — receive buffers are 500 bytes (client) / 1000 bytes (server); very long messages or large user lists may overflow.
-- **`NICKNAME` and `NOTIFICATION` share the tag `'N'`** — they don't conflict at runtime (they flow in opposite directions: client→server vs server→client) but the naming is confusing.
+- **No thread safety:** the server's shared `names` map is read and written from one thread per client without a
+  mutex, so simultaneous connects and disconnects can race.
+- **One word per input:** the client reads with `std::cin >>`, so a message, nickname or file name stops at the
+  first space.
+- **Small fixed sizes:** messages up to 999 bytes, nicknames up to 99 characters, files up to 999 bytes (the size
+  field has three digits); receive buffers are 500 bytes on the client and 1000 on the server.
+- **Localhost only:** the client always connects to `127.0.0.1:45123`; to reach another machine, change the address
+  in `src/client.cpp` and rebuild.

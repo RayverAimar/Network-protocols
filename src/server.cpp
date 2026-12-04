@@ -100,7 +100,6 @@ void readClient(int cur_client_socket)
                 instruction.append(it->second);
             }
 
-            //std::cout << instruction << "\n";
 
             n = send(cur_client_socket, &instruction.front(), instruction.size(), 0);
 
@@ -183,7 +182,6 @@ void readClient(int cur_client_socket)
             std::string nickname_friend(client_buffer, 0, size_friend_nick),
                 filename(client_buffer, size_friend_nick, size_filename);
 
-            int i;
             int sd_friend = -1;
             for (auto it = names.begin(); it != names.end() && sd_friend == -1; ++it)
             {
@@ -260,7 +258,6 @@ void readClient(int cur_client_socket)
         }
         else
         {
-            //std::cout << "NONEACTION:\t\t No specified protocol.\n";
         }
     }
 }
@@ -304,7 +301,6 @@ int main()
         cur_client = sizeof(struct sockaddr_in);
         int client_id = accept(SocketFD, (struct sockaddr *)&stCliAddr, &cur_client);        
         n = recv(client_id, client_buffer, 1, 0);
-        char option = client_buffer[0];
         n = recv(client_id, client_buffer, 2, 0);
         client_buffer[n] = '\0';
         int size_of_client_nickname = atoi(client_buffer);
@@ -316,7 +312,6 @@ int main()
         //clients[client_id] = temporal_client;
         names[client_id] = nickname;
 
-        //std::cout << clients[client_id].name << " | " << clients[client_id].is_playing << "\n";
 
         std::thread(readClient, client_id).detach();
     }
